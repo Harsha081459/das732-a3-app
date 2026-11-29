@@ -1,0 +1,108 @@
+:root {
+  --ink: #1f2933;
+  --muted: #5f6b76;
+  --line: #d9dee3;
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --accent: #b5179e;
+  --iter1: #2b6cb0;
+  --iter2: #2f855a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 14px;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 22px 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.titlebar { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+.sub { margin: 0; color: var(--muted); font-size: 12.5px; }
+.picker { text-align: right; font-size: 12.5px; color: var(--muted); }
+.picker select { font-size: 14px; padding: 4px 6px; margin-left: 6px; font-weight: 600; }
+.legend { margin-top: 6px; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+nav#steps { display: flex; align-items: stretch; gap: 0; margin-top: 12px; overflow-x: auto; }
+nav#steps button {
+  border: 0;
+  background: none;
+  padding: 8px 16px 10px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+nav#steps button b { display: block; color: var(--ink); font-size: 13.5px; }
+nav#steps button small { font-size: 11.5px; }
+nav#steps button.it1.active { border-bottom-color: var(--iter1); background: #eef4fb; }
+nav#steps button.fb.active { border-bottom-color: var(--accent); background: #fbeef8; }
+nav#steps button.it2.active { border-bottom-color: var(--iter2); background: #edf7f0; }
+nav#steps button.fb b { color: var(--accent); }
+nav#steps .arrow { align-self: center; color: #9aa5b1; padding: 0 2px; font-size: 16px; }
+nav#steps .arrow.fb { color: var(--accent); font-weight: 700; }
+
+main { padding: 16px 22px 8px; max-width: 1640px; margin: 0 auto; }
+.step { display: none; }
+.step.active { display: block; }
+.grid { display: grid; gap: 14px; margin-bottom: 14px; }
+.grid.two { grid-template-columns: 1fr 1fr; }
+.grid.wide-left { grid-template-columns: 1.45fr 1fr; }
+.stack { display: grid; gap: 14px; align-content: start; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px 10px;
+  min-width: 0;
+}
+.card h3 { margin: 0 0 8px; font-size: 14px; }
+.card svg { width: 100%; height: auto; display: block; }
+.card.infer { border-left: 4px solid var(--accent); margin-bottom: 14px; }
+.card.infer ul { margin: 6px 0 4px; padding-left: 18px; }
+.card.infer li { margin-bottom: 6px; line-height: 1.42; }
+.card.infer p { margin: 6px 0; line-height: 1.42; }
+.card.infer .next { color: var(--accent); font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
+.controls select { font-size: 12.5px; padding: 2px 4px; margin-left: 4px; }
+.controls input[type=range] { vertical-align: middle; width: 120px; }
+.controls .val { display: inline-block; min-width: 46px; color: var(--ink); font-weight: 600; }
+.controls label.check { display: inline-flex; align-items: center; gap: 4px; }
+.controls label.method { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); }
+.controls label.method i { width: 14px; height: 3px; display: inline-block; }
+.hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.hint b { color: var(--ink); }
+footer { padding: 4px 22px 18px; font-size: 11.5px; color: var(--muted); max-width: 1640px; margin: 0 auto; }
+#tip {
+  position: fixed;
+  pointer-events: none;
+  background: rgba(31, 41, 51, 0.94);
+  color: #fff;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0;
+  z-index: 50;
+  max-width: 280px;
+}
+svg text { font-family: inherit; }
+.axis path, .axis line { stroke: #9aa5b1; }
+.axis text { fill: #52606d; font-size: 11px; }
+.axis-label { fill: #3e4c59; font-size: 11.5px; }
+.clickable { cursor: pointer; }
+@media (max-width: 1100px) {
+  .grid.two, .grid.wide-left { grid-template-columns: 1fr; }
+}

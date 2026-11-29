@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DAS732 Assignment 3 · Visual analytics workflow for crop yields</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="titlebar">
+    <div>
+      <h1>How do crop yields grow, and how do they fail?</h1>
+      <p class="sub">A visual analytics workflow on FAOSTAT data · 5 countries × 5 crops × 2000–2024 · DAS732 Assignment 3</p>
+    </div>
+    <div class="picker">
+      <label for="seriesSel">Selected series</label>
+      <select id="seriesSel"></select>
+      <div id="legend" class="legend"></div>
+    </div>
+  </div>
+  <nav id="steps" aria-label="Workflow steps"></nav>
+</header>
+
+<main>
+  <!-- Step 0 ------------------------------------------------------------- -->
+  <section id="step-0" class="step">
+    <div class="grid two">
+      <div class="card">
+        <h3>V1 · The table as it is: 25 series over time</h3>
+        <div class="controls">
+          <label>Measure
+            <select id="measureSel">
+              <option value="Y">Yield (t/ha)</option>
+              <option value="P">Production (Mt)</option>
+              <option value="A">Harvested area (Mha)</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="logChk" checked> log scale</label>
+        </div>
+        <svg id="rawLines"></svg>
+        <p class="hint">Click a line to select that series everywhere in the application.</p>
+      </div>
+      <div class="card">
+        <h3>V1 + M1 · PCA map of the 625 rows (raw production, area, yield)</h3>
+        <div class="controls">
+          <label>Colour
+            <select id="pcaColorSel">
+              <option value="country">Country</option>
+              <option value="cluster">k-means cluster</option>
+              <option value="year">Year</option>
+            </select>
+          </label>
+        </div>
+        <svg id="rawPca"></svg>
+        <p class="hint">The black path is the selected series, 2000 → 2024. It barely moves: each series sits in its own place.</p>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>M1 · Where does the variance of the table sit?</h3>
+        <svg id="variance"></svg>
+      </div>
+      <div class="card infer">
+        <h3>K1 · Inference of Iteration 1</h3>
+        <div id="k1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 1 ------------------------------------------------------------- -->
+  <section id="step-1" class="step">
+    <div class="grid two">
+      <div class="card">
+        <h3>Step 2a · Remove the series' own trend</h3>
+        <div class="controls">
+          <label>Trend model
+            <select class="trendSel">
+              <option value="aicc">Polynomial, degree by AICc (used in the report)</option>
+              <option value="linear">Straight line in log yield</option>
+              <option value="lowess">LOWESS smoother</option>
+            </select>
+          </label>
+        </div>
+        <svg id="trendChart"></svg>
+        <p class="hint">Hollow points are years that FAOSTAT marks as estimated or imputed.</p>
+      </div>
+      <div class="card">
+        <h3>Step 2b · What is left: anomalies and shocks</h3>
+        <div class="controls shockControls"></div>
+        <svg id="anomBars"></svg>
+        <p class="hint" id="shockCount"></p>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Step 1 · Growth accounting: production growth = land growth + yield growth</h3>
+        <svg id="growthAcc"></svg>
+        <p class="hint">Percent per year, 2000–2024. Click a row to select the series.</p>
+      </div>
+      <div class="card infer">
+        <h3>The feedback loop</h3>
+        <div id="kT"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2 ------------------------------------------------------------- -->
+  <section id="step-2" class="step">
+    <div class="grid two">
+      <div class="card">
+        <h3>V2 · Behaviour map: one point per series</h3>
+        <div class="controls">
+          <label>Horizontal <select id="fxSel"></select></label>
+          <label>Vertical <select id="fySel"></select></label>
+          <label>Groups (Ward) <input type="range" id="kRange" min="1" max="6" step="1" value="1"> <span id="kVal" class="val">none</span></label>
+        </div>
+        <svg id="behaviourScatter"></svg>
+        <p class="hint" id="rhoText"></p>
+      </div>
+      <div class="card">
+        <h3>V2 · The four behaviour features, rows in dendrogram order</h3>
+        <svg id="featureHeat"></svg>
+        <p class="hint">Colour: standardised value among the 25 series (brown low, green high). Click a row to select.</p>
+      </div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>M2 · Is there any group structure? Raw table against behaviour features</h3>
+        <svg id="validity"></svg>
+        <p class="hint" id="validityText"></p>
+      </div>
+      <div class="card infer">
+        <h3>K2 · Inference: growth and stability</h3>
+        <div id="k2a"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3 ------------------------------------------------------------- -->
+  <section id="step-3" class="step">
+    <div class="grid wide-left">
+      <div class="card">
+        <h3>V2 · Yield anomalies of all 25 series, with the ENSO index above</h3>
+        <div class="controls">
+          <label>Trend model
+            <select class="trendSel">
+              <option value="aicc">Polynomial, degree by AICc</option>
+              <option value="linear">Straight line</option>
+              <option value="lowess">LOWESS</option>
+            </select>
+          </label>
+          <span class="shockControls inline"></span>
+        </div>
+        <svg id="anomHeat"></svg>
+        <p class="hint" id="heatHint"></p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>V2 · Selected series against its growing-season weather</h3>
+          <div class="controls">
+            <label>Weather variable
+              <select id="covSel">
+                <option value="rain">Season rainfall</option>
+                <option value="temp">Season temperature</option>
+                <option value="oni">ENSO index (ONI)</option>
+              </select>
+            </label>
+          </div>
+          <svg id="climScatter"></svg>
+          <p class="hint" id="climText"></p>
+        </div>
+        <div class="card">
+          <h3>M2 · The pre-declared tests for this weather variable</h3>
+          <svg id="linksChart"></svg>
+          <p class="hint">Filled: significant after false-discovery control. Click a row to select the series.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card infer">
+      <h3>K2 · Inference: shocks and climate</h3>
+      <div id="k2b"></div>
+    </div>
+  </section>
+
+  <!-- Step 4 ------------------------------------------------------------- -->
+  <section id="step-4" class="step">
+    <div class="grid wide-left">
+      <div class="card">
+        <h3>M2 + V2 · Forecasts as they would have been made at the time</h3>
+        <div class="controls">
+          <label>Forecast made after <input type="range" id="originRange" min="2011" max="2024" step="1" value="2018"> <span id="originVal" class="val">2018</span></label>
+        </div>
+        <div class="controls" id="methodChecks"></div>
+        <svg id="forecastChart"></svg>
+        <p class="hint" id="forecastHint"></p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>M2 · Accuracy over all series and origins</h3>
+          <svg id="accuracyChart"></svg>
+          <p class="hint">Mean scaled absolute error; 1.0 equals the size of a typical year-to-year change. Lower is better.</p>
+        </div>
+        <div class="card infer">
+          <h3>K2 · Inference: forecasting</h3>
+          <div id="k2c"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Data: FAOSTAT crops and livestock products (Assignment 1 extract); NOAA Oceanic Niño Index; FAOSTAT temperature change on land; CRU TS 4.09 precipitation (World Bank CCKP); growing seasons from Sacks et al. (2010) and FAO GIEWS.
+  Every model result shown here is read from the analysis pipeline's output. <span id="generated"></span>
+</footer>
+<div id="tip"></div>
+
+<script src="d3.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
